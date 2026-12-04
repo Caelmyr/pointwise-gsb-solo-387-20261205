@@ -2,4 +2,5 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tide Signal</title><link rel="stylesheet" href="style.css"></head>
 <body><main><header><div><h1>Tide Signal</h1><p>Dispatch four pulses across the harbor.</p></div><p class="tick" id="tick" aria-live="polite">Beat 0</p></header>
 <div class="board"><svg id="harbor" viewBox="0 0 100 100" role="img" aria-label="Harbor route diagram"></svg><aside><h2>Dispatch</h2><p>Pick one switch for the next beat, or advance with no switch. Every pulse moves at the same time.</p><div id="switches"></div><button class="advance" id="advance">Advance one beat</button><div class="helpers"><button id="back">Undo beat</button><button id="reset">Restart</button></div><p id="windows">Nacre opens on phases 1 and 2. Sable opens on phases 0 and 2. Each cycle lasts three beats.</p></aside></div>
-<section><h2>Manifest</h2><div id="manifest"></div><p id="notes" aria-live="polite"></p></section></main><script type="module" src="app.mjs"></script></body></html>
+<section><h2>Manifest</h2><div id="manifest"></div><p id="notes" aria-live="polite"></p></section>
+<section><h2>Schedule planner</h2><div id="planner"></div><div id="preview"></div></section></main><script type="module" src="app.mjs"></script></body></html>
