@@ -1,5 +1,63 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tide Signal</title><link rel="stylesheet" href="style.css"></head>
-<body><main><header><div><h1>Tide Signal</h1><p>Dispatch four pulses across the harbor.</p></div><p class="tick" id="tick" aria-live="polite">Beat 0</p></header>
-<div class="board"><svg id="harbor" viewBox="0 0 100 100" role="img" aria-label="Harbor route diagram"></svg><aside><h2>Dispatch</h2><p>Pick one switch for the next beat, or advance with no switch. Every pulse moves at the same time.</p><div id="switches"></div><button class="advance" id="advance">Advance one beat</button><div class="helpers"><button id="back">Undo beat</button><button id="reset">Restart</button></div><p id="windows">Nacre opens on phases 1 and 2. Sable opens on phases 0 and 2. Each cycle lasts three beats.</p></aside></div>
-<section><h2>Manifest</h2><div id="manifest"></div><p id="notes" aria-live="polite"></p></section></main><script type="module" src="app.mjs"></script></body></html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Tide Signal · 电锁练习班</title><link rel="stylesheet" href="style.css"></head>
+<body><main><header><div><h1>Tide Signal</h1><p>Dispatch four pulses across the harbor.</p></div><div class="class-tabs" role="tablist" aria-label="班次">
+  <button id="mode-normal" class="class-tab" role="tab" aria-selected="false">普通班</button>
+  <button id="mode-practice" class="class-tab" role="tab" aria-selected="true">电锁练习班</button>
+</div><p class="tick" id="tick" aria-live="polite">Beat 0</p></header>
+<div class="board"><svg id="harbor" viewBox="0 0 100 100" role="img" aria-label="Harbor route diagram"></svg><aside>
+  <section id="normal-panel" hidden>
+    <h2>Dispatch · 普通班</h2>
+    <p>Pick one switch for the next beat, or advance with no switch. Every pulse moves at the same time. Switches act immediately.</p>
+    <div id="switches"></div>
+    <button class="advance" id="advance">Advance one beat</button>
+    <div class="helpers"><button id="back">Undo beat</button><button id="reset">Restart</button></div>
+    <p id="windows">Nacre opens on phases 1 and 2. Sable opens on phases 0 and 2. Each cycle lasts three beats.</p>
+  </section>
+  <section id="practice-panel">
+    <h2>Electric-lock practice · 电锁练习班</h2>
+    <p>一只请求锁，一次只存一处拨杆请求；第 n 拍的指令最早第 n+1 拍动作。岔口开头有车就按原岔位放行并记录货粒，锁继续留存；空岔才先拨杆再跑车。锁忙时的新指令逐拍拒收，不排队、不补执行。</p>
+    <div id="lock-status" class="lock-card" aria-live="polite"></div>
+    <div class="cmd-picker" id="cmd-picker" role="group" aria-label="本拍指令">
+      <button type="button" class="cmd-choice" data-cmd="w" aria-pressed="true">等</button>
+      <span class="picker-label">请求</span>
+      <button type="button" class="cmd-choice req-choice" data-cmd="r:J" aria-pressed="false">J</button>
+      <button type="button" class="cmd-choice req-choice" data-cmd="r:K" aria-pressed="false">K</button>
+      <button type="button" class="cmd-choice req-choice" data-cmd="r:L" aria-pressed="false">L</button>
+      <button type="button" class="cmd-choice req-choice" data-cmd="r:M" aria-pressed="false">M</button>
+      <button type="button" class="cmd-choice req-choice" data-cmd="r:N" aria-pressed="false">N</button>
+      <button type="button" class="cmd-choice cancel-choice" data-cmd="c" aria-pressed="false">取消</button>
+    </div>
+    <button class="advance" id="practice-advance">手动跑一拍</button>
+    <div class="helpers"><button id="practice-back">撤销上一拍</button><button id="practice-reset">重开</button></div>
+    <div id="beat-report" class="beat-report" aria-live="polite"></div>
+    <p class="practice-note">练习班 coral 固定第 6 拍出发；港图、脉冲路线、撞货、收件闸、潮相（每 3 拍循环）与期限（ivory/ember 第 8 拍，mint/coral 第 10 拍）全部照旧。</p>
+  </section>
+</aside></div>
+<section><h2>Manifest</h2><div id="manifest"></div><p id="notes" aria-live="polite"></p></section>
+<section id="schedule-section">
+  <h2>同班指令表 · 逐拍预演（开头有车 / 请求留存 / 实际拨动 / 接货）</h2>
+  <div class="schedule-work">
+    <div class="schedule-input">
+      <label for="schedule-text">指令表：每行一条，或用「、」分隔。词汇：等 · 请求 J/K/L/M/N · 取消</label>
+      <textarea id="schedule-text" rows="6" spellcheck="false" placeholder="等、请求 J、请求 L、等"></textarea>
+      <div class="schedule-actions">
+        <button id="preview-btn" type="button">逐拍预演</button>
+        <button id="adopt-btn" type="button" class="adopt" disabled>采用到选中拍</button>
+      </div>
+      <div class="example-row">
+        <span>填入示例：</span>
+        <button type="button" class="link-btn" id="fill-example-1">① 等·请求J·请求L·等</button>
+        <button type="button" class="link-btn" id="fill-example-2">② 十拍全程（N 第7拍）</button>
+        <button type="button" class="link-btn" id="fill-example-3">③ N 挪到第8拍</button>
+      </div>
+      <p id="parse-status" class="parse-status" aria-live="polite"></p>
+    </div>
+    <div class="preview-wrap">
+      <table id="preview-table">
+        <thead><tr><th class="cut-head">采用</th><th>拍</th><th>指令</th><th>开头有车</th><th>请求留存</th><th>实际拨动</th><th>接货</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="preview-hint">点选某一行（或行首单选钮）作为采用截止拍；只有点「采用到选中拍」才会写入正式练习。修改指令表后旧预演立即失效，需重新预演。</p>
+    </div>
+  </div>
+</section></main><script type="module" src="app.mjs"></script></body></html>
